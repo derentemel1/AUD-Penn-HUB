@@ -960,9 +960,10 @@ interface RoadMilestone {
 }
 
 const ROAD_MILESTONES: RoadMilestone[] = [
-  { month: 13, label: 'SOM APPROVED', dateLabel: 'October 2026' },
+  { month: 13, label: 'UAE ACCREDITATION', dateLabel: 'October 2026' },
+  { month: 18, label: 'USA ACCREDITATION', dateLabel: 'March 2027' },
   { month: 30, label: 'Class Admitted', dateLabel: 'March 2028' },
-  { month: 36, label: 'SOM BEGINS', dateLabel: 'September 2028' },
+  { month: 36, label: 'CLASS BEGINS', dateLabel: 'September 2028' },
   { month: 60, label: 'CLERKSHIPS BEGIN', dateLabel: 'September 2030' },
   { month: 80, label: 'GRADUATION', dateLabel: 'May 2032' },
   { month: 97, label: 'SOM Accredited', dateLabel: 'July 2033' },
@@ -1021,10 +1022,12 @@ function RoadGanttRows({
   openId,
   onToggle,
   view,
+  hasInteracted,
 }: {
   openId: string | null;
   onToggle: (id: string, el?: HTMLElement) => void;
   view: RoadView;
+  hasInteracted: boolean;
 }) {
   const ticks: number[] = [];
   for (let m = 0; m <= ROW_AXIS_END; m++) {
@@ -1111,7 +1114,7 @@ function RoadGanttRows({
           return (
             <div
               key={phase.id}
-              className={`road-row road-${phase.color}${isOpen ? ' is-open' : ''}`}
+              className={`road-row road-${phase.color}${isOpen ? ' is-open' : ''}${!hasInteracted ? ' road-pulse' : ''}`}
               role="button"
               tabIndex={0}
               aria-expanded={isOpen}
@@ -1237,6 +1240,14 @@ function ProjectRoadTab() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [originRect, setOriginRect] = useState<OriginRect | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [hasInteracted, setHasInteracted] = useState(() => {
+    try { return localStorage.getItem('aud-road-interacted') === '1'; } catch { return false; }
+  });
+  const markInteracted = () => {
+    if (hasInteracted) return;
+    setHasInteracted(true);
+    try { localStorage.setItem('aud-road-interacted', '1'); } catch {}
+  };
   const [view, setView] = useState<RoadView>('actual');
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -1271,6 +1282,7 @@ function ProjectRoadTab() {
   };
 
   const toggle = (id: string, rowEl?: HTMLElement) => {
+    markInteracted();
     if (openId === id) { setOpenId(null); return; }
     if (rowEl && wrapRef.current) {
       const originEl = (rowEl.querySelector('.road-bar-main') as HTMLElement) || rowEl;
@@ -1294,8 +1306,8 @@ function ProjectRoadTab() {
           </div>
           <button
             type="button"
-            className={`tl-play-btn${isPlaying ? ' is-playing' : ''}`}
-            onClick={togglePlay}
+            className={`tl-play-btn${isPlaying ? ' is-playing' : ''}${!hasInteracted ? ' road-pulse' : ''}`}
+            onClick={() => { markInteracted(); togglePlay(); }}
             aria-label={isPlaying ? 'Pause' : 'Play through view states'}
             aria-pressed={isPlaying}
           >
@@ -1350,7 +1362,8 @@ function ProjectRoadTab() {
         As of {VIEW_LABELS[view]}: <strong><span style={{ fontWeight: 'normal' }}>it is </span>{((PROJECT_COMPLETION[view] || 0) * 100).toFixed(2)}%</strong> complete. <strong>Phase 1 is {Math.round((PHASE1_COMPLETION[view] || 0) * 100)}% complete</strong> — Phases 2–5 haven&apos;t started.
       </p>
       <div className="road-rows-overlay-wrap" ref={wrapRef}>
-        <RoadGanttRows openId={openId} onToggle={toggle} view={view} />
+        <div className={`road-overlay-backdrop${openId ? ' is-visible' : ''}`} onClick={() => setOpenId(null)} />
+        <RoadGanttRows openId={openId} onToggle={toggle} view={view} hasInteracted={hasInteracted} />
 
         {ROAD_PHASES.map((phase) =>
           openId === phase.id ? (

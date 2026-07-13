@@ -874,6 +874,33 @@
   font-weight: 500;
   color: var(--ink);
 }
+.road-row.road-pulse .road-bar-main {
+  animation: roadPulseGlow 1.8s ease-in-out infinite;
+}
+.tl-play-btn.road-pulse {
+  animation: roadPulseGlowBtn 1.8s ease-in-out infinite;
+}
+@keyframes roadPulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(31, 138, 91, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.35); }
+}
+@keyframes roadPulseGlowBtn {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(31, 138, 91, 0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(31, 138, 91, 0.15); }
+}
+.road-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 22, 26, 0.45);
+  z-index: 9;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.road-overlay-backdrop.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
 .road-rows-overlay-wrap {
   position: relative;
 }
@@ -2819,13 +2846,13 @@
 .wbs-dot.yellow { background: #e0a800; }
 .wbs-dot.blue { background: #d1473f; }
 
-.wbs-col.wbs-green .wbs-col-head { background: #1f8a5b; }
-.wbs-col.wbs-blue .wbs-col-head { background: #2a6fdb; }
-.wbs-col.wbs-orange .wbs-col-head { background: #c07a1e; }
-.wbs-col.wbs-teal .wbs-col-head { background: #227a7a; }
-.wbs-col.wbs-red .wbs-col-head { background: #b0452f; }
-.wbs-col.wbs-purple .wbs-col-head { background: #5b3a8f; }
-.wbs-col.wbs-yellow .wbs-col-head { background: #a68a1f; }
+.wbs-col.wbs-green .wbs-col-head { background: var(--p1); }
+.wbs-col.wbs-blue .wbs-col-head { background: var(--p2); }
+.wbs-col.wbs-orange .wbs-col-head { background: var(--p2); }
+.wbs-col.wbs-teal .wbs-col-head { background: var(--p2); }
+.wbs-col.wbs-red .wbs-col-head { background: var(--p2); }
+.wbs-col.wbs-purple .wbs-col-head { background: var(--p2); }
+.wbs-col.wbs-yellow .wbs-col-head { background: var(--p2); }
 
 .wbs-legend {
   display: flex;
