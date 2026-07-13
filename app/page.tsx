@@ -816,11 +816,6 @@ function TimelineTab({ hideControls, view: controlledView }: TimelineTabProps = 
           <DetailPanel activeSubId={activeSubId} view={view} onClose={() => setActiveSubId(null)} />
         </div>
       </div>
-
-      <footer className="doc-footer">
-        <span>Source · Redline_v2_AUD_PennMed_SOW.Final · October 2025</span>
-        <span>Click any sub-phase bar in the timeline for full deliverables.</span>
-      </footer>
     </div>
   );
 }
@@ -1179,15 +1174,12 @@ function RoadGanttRows({
                   <div className="road-bar-remain" style={{ left: '0%' }} />
                 )}
                 {phase.id !== 'P1' && <div className="road-bar-hatch-full" />}
+                {phase.id === 'P1' && (
+                  <span className="road-bar-completion-tag">
+                    {Math.round(p1Completion * 100)}% complete
+                  </span>
+                )}
               </div>
-              {phase.id === 'P1' && (
-                <span
-                  className="road-bar-completion-tag"
-                  style={{ left: `calc(${pctOf(phase.main[0])}% + ${p1Completion * pctOf(phase.main[1] - phase.main[0])}%)` }}
-                >
-                  {Math.round(p1Completion * 100)}% complete
-                </span>
-              )}
             </div>
           );
         })}
@@ -1423,6 +1415,8 @@ function ProjectRoadTab() {
 
       <h2 className="road-title road-subtitle-spaced">How far along is each sub-phase?</h2>
       <TimelineTab hideControls view={view} />
+
+      <Phase1BreakdownTab title="First Contract Milestones" hideControls view={view} />
     </div>
   );
 }
@@ -1458,10 +1452,12 @@ const WBS_COLUMNS: WbsColumnDef[] = [
     accent: 'wbs-blue',
     groups: [
       { label: '1.1 Activities', ids: ['1.1f', '1.1g'] },
+      { label: '2.1 Activities', ids: ['2.1b'] },
+      { label: '2.3 Activities', ids: ['2.3d'] },
     ],
   },
   {
-    num: '4',
+    num: '3',
     title: 'Curriculum Ready',
     accent: 'wbs-orange',
     groups: [
@@ -1469,35 +1465,51 @@ const WBS_COLUMNS: WbsColumnDef[] = [
         label: '1.2 Activities',
         ids: [
           '1.2d', '1.2d.1', '1.2d.2', '1.2d.3', '1.2d.4',
-          '1.2d.5', '1.2d.6', '1.2d.7', '1.2d.8', '1.2d.9',
+          '1.2d.5', '1.2d.6', '1.2d.7', '1.2d.9',
         ],
       },
+      { label: '2.3 Activities', ids: ['2.3a', '2.3b'] },
+      { label: '2.4 Activities', ids: ['2.4d'] },
     ],
   },
   {
-    num: '5',
+    num: '4',
     title: 'CAA & SACS Submitted',
     accent: 'wbs-teal',
     groups: [
       { label: '1.1 Activities', ids: ['1.1c', '1.1d', '1.1e'] },
       { label: '1.2 Activities', ids: ['1.2e', '1.2e.1', '1.2e.2', '1.2f'] },
+      { label: '2.1 Activities', ids: ['2.1a'] },
     ],
   },
   {
-    num: '6',
+    num: '5',
     title: 'Governance & Leadership Ready',
     accent: 'wbs-red',
     groups: [
       { label: '1.1 Activities', ids: ['1.1a', '1.1b', '1.1i'] },
       { label: '1.2 Activities', ids: ['1.2a', '1.2a.1', '1.2a.2', '1.2b'] },
+      { label: '2.1 Activities', ids: ['2.1c'] },
+      { label: '2.4 Activities', ids: ['2.4b'] },
     ],
   },
   {
-    num: '3',
+    num: '6',
     title: 'Admissions Strategy Ready',
     accent: 'wbs-purple',
     groups: [
       { label: '1.3 Activities', ids: ['1.3a', '1.3b', '1.3c', '1.3d'] },
+      { label: '2.2 Activities', ids: ['2.2b', '2.2c', '2.2d'] },
+    ],
+  },
+  {
+    num: '7',
+    title: 'Faculty Ready',
+    accent: 'wbs-yellow',
+    groups: [
+      { label: '1.2 Activities', ids: ['1.2d.8'] },
+      { label: '2.3 Activities', ids: ['2.3c'] },
+      { label: '2.4 Activities', ids: ['2.4a', '2.4c'] },
     ],
   },
 ];
@@ -1523,10 +1535,11 @@ function statusOf(pct: number): WbsStatus {
 
 const STATUS_LABEL: Record<WbsStatus, string> = { green: 'Complete', yellow: 'Ongoing', blue: 'Not started' };
 
-function WbsColumn({ col, view, popKeys }: { col: WbsColumnDef; view: ViewMode; popKeys: Record<string, number> }) {
+function WbsColumnBody({ col, view, popKeys }: { col: WbsColumnDef; view: ViewMode; popKeys: Record<string, number> }) {
   return (
-    <div className={`wbs-col ${col.accent}`}>
+    <>
       <div className="wbs-col-head">
+        <span className="wbs-col-num">{col.num}</span>
         <span className="wbs-col-title">{col.title}</span>
       </div>
       <div className="wbs-col-body">
@@ -1554,6 +1567,56 @@ function WbsColumn({ col, view, popKeys }: { col: WbsColumnDef; view: ViewMode; 
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+function WbsColumn({
+  col,
+  view,
+  popKeys,
+  onOpen,
+}: {
+  col: WbsColumnDef;
+  view: ViewMode;
+  popKeys: Record<string, number>;
+  onOpen: (col: WbsColumnDef) => void;
+}) {
+  return (
+    <div
+      className={`wbs-col ${col.accent}`}
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(col)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onOpen(col); }}
+    >
+      <WbsColumnBody col={col} view={view} popKeys={popKeys} />
+    </div>
+  );
+}
+
+function WbsColumnModal({
+  col,
+  view,
+  popKeys,
+  onClose,
+}: {
+  col: WbsColumnDef | null;
+  view: ViewMode;
+  popKeys: Record<string, number>;
+  onClose: () => void;
+}) {
+  if (!col) return null;
+  return (
+    <div className="wbs-modal-backdrop" onClick={onClose}>
+      <div className={`wbs-modal wbs-col ${col.accent}`} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="wbs-modal-close" onClick={onClose} aria-label="Close">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </button>
+        <WbsColumnBody col={col} view={view} popKeys={popKeys} />
+      </div>
     </div>
   );
 }
@@ -1562,10 +1625,18 @@ function WbsColumn({ col, view, popKeys }: { col: WbsColumnDef; view: ViewMode; 
 const P1G_PLAY_SEQUENCE: ViewMode[] = ['ideal', 'y1q1', 'y1q2', 'actual'];
 const P1G_PLAY_STEP_MS = 2000;
 
-function Phase1BreakdownTab() {
-  const [view, setView] = useState<ViewMode>('actual');
+interface Phase1BreakdownTabProps {
+  title?: string;
+  hideControls?: boolean;
+  view?: ViewMode;
+}
+
+function Phase1BreakdownTab({ title, hideControls, view: viewProp }: Phase1BreakdownTabProps = {}) {
+  const [viewLocal, setView] = useState<ViewMode>('actual');
+  const view = hideControls && viewProp ? viewProp : viewLocal;
   const [isPlaying, setIsPlaying] = useState(false);
   const [popKeys, setPopKeys] = useState<Record<string, number>>({});
+  const [openCol, setOpenCol] = useState<WbsColumnDef | null>(null);
   const prevStatusesRef = useRef<Record<string, WbsStatus> | null>(null);
 
   useEffect(() => {
@@ -1631,69 +1702,72 @@ function Phase1BreakdownTab() {
 
   return (
     <div className="doc doc-compact">
-      <div className="tl-viewrow wbs-viewrow">
-        <div className="tl-play-wrap">
-          <div className="tl-play-note" aria-hidden="true">
-            <span className="tl-play-note-text">click me</span>
-            <svg viewBox="0 0 30 20" fill="none">
-              <path d="M2 10 C 10 6, 18 6, 24 8" stroke="#1f8a5b" strokeWidth="2" strokeLinecap="round" />
-              <path d="M24 8 L 19 4.5 M24 8 L 20 12" stroke="#1f8a5b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+      {title && <h2 className="road-title road-subtitle-spaced">{title}</h2>}
+      {!hideControls && (
+        <div className="tl-viewrow wbs-viewrow">
+          <div className="tl-play-wrap">
+            <div className="tl-play-note" aria-hidden="true">
+              <span className="tl-play-note-text">click me</span>
+              <svg viewBox="0 0 30 20" fill="none">
+                <path d="M2 10 C 10 6, 18 6, 24 8" stroke="#1f8a5b" strokeWidth="2" strokeLinecap="round" />
+                <path d="M24 8 L 19 4.5 M24 8 L 20 12" stroke="#1f8a5b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <button
+              type="button"
+              className={`tl-play-btn${isPlaying ? ' is-playing' : ''}`}
+              onClick={togglePlay}
+              aria-label={isPlaying ? 'Pause' : 'Play through view states'}
+              aria-pressed={isPlaying}
+            >
+              {isPlaying ? (
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                  <rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
+                  <rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                  <path d="M4 2.5v11l10-5.5-10-5.5z" fill="currentColor" />
+                </svg>
+              )}
+            </button>
           </div>
-          <button
-            type="button"
-            className={`tl-play-btn${isPlaying ? ' is-playing' : ''}`}
-            onClick={togglePlay}
-            aria-label={isPlaying ? 'Pause' : 'Play through view states'}
-            aria-pressed={isPlaying}
-          >
-            {isPlaying ? (
-              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-                <rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
-                <rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-                <path d="M4 2.5v11l10-5.5-10-5.5z" fill="currentColor" />
-              </svg>
-            )}
-          </button>
+          <div className="tl-toggle" role="tablist" aria-label="Phase 1 Goals view">
+            <button
+              role="tab"
+              aria-selected={view === 'actual'}
+              className={`tl-toggle-btn${view === 'actual' ? ' is-on' : ''}`}
+              onClick={() => jumpTo('actual')}
+            >
+              Y1Q3
+            </button>
+            <button
+              role="tab"
+              aria-selected={view === 'y1q2'}
+              className={`tl-toggle-btn${view === 'y1q2' ? ' is-on' : ''}`}
+              onClick={() => jumpTo('y1q2')}
+            >
+              Y1Q2
+            </button>
+            <button
+              role="tab"
+              aria-selected={view === 'y1q1'}
+              className={`tl-toggle-btn${view === 'y1q1' ? ' is-on' : ''}`}
+              onClick={() => jumpTo('y1q1')}
+            >
+              Y1Q1
+            </button>
+            <button
+              role="tab"
+              aria-selected={view === 'ideal'}
+              className={`tl-toggle-btn${view === 'ideal' ? ' is-on' : ''}`}
+              onClick={() => jumpTo('ideal')}
+            >
+              PROPOSAL
+            </button>
+          </div>
         </div>
-        <div className="tl-toggle" role="tablist" aria-label="Phase 1 Goals view">
-          <button
-            role="tab"
-            aria-selected={view === 'actual'}
-            className={`tl-toggle-btn${view === 'actual' ? ' is-on' : ''}`}
-            onClick={() => jumpTo('actual')}
-          >
-            Y1Q3
-          </button>
-          <button
-            role="tab"
-            aria-selected={view === 'y1q2'}
-            className={`tl-toggle-btn${view === 'y1q2' ? ' is-on' : ''}`}
-            onClick={() => jumpTo('y1q2')}
-          >
-            Y1Q2
-          </button>
-          <button
-            role="tab"
-            aria-selected={view === 'y1q1'}
-            className={`tl-toggle-btn${view === 'y1q1' ? ' is-on' : ''}`}
-            onClick={() => jumpTo('y1q1')}
-          >
-            Y1Q1
-          </button>
-          <button
-            role="tab"
-            aria-selected={view === 'ideal'}
-            className={`tl-toggle-btn${view === 'ideal' ? ' is-on' : ''}`}
-            onClick={() => jumpTo('ideal')}
-          >
-            PROPOSAL
-          </button>
-        </div>
-      </div>
+      )}
 
       <div className="wbs-legend wbs-legend-top">
         <span className="wbs-legend-item"><span className="wbs-dot green" />Complete</span>
@@ -1708,8 +1782,12 @@ function Phase1BreakdownTab() {
       </div>
 
       <div className="wbs-grid">
-        {WBS_COLUMNS.map((c) => <WbsColumn col={c} view={view} popKeys={popKeys} key={c.num} />)}
+        {WBS_COLUMNS.map((c) => (
+          <WbsColumn col={c} view={view} popKeys={popKeys} onOpen={setOpenCol} key={c.num} />
+        ))}
       </div>
+
+      <WbsColumnModal col={openCol} view={view} popKeys={popKeys} onClose={() => setOpenCol(null)} />
     </div>
   );
 }
@@ -1745,7 +1823,6 @@ function ComingSoon({ tab }: { tab: TabDef }) {
 
 const TABS: TabDef[] = [
   { id: 'project-road', label: 'Project Roadmap', num: '01', status: 'live', Component: ProjectRoadTab },
-  { id: 'phase1breakdown', label: 'Phase 1 DeepDive', num: '03', status: 'live', Component: Phase1BreakdownTab },
 ];
 
 export default function AUDProgressHub() {
@@ -1797,6 +1874,7 @@ export default function AUDProgressHub() {
               </button>
             ))}
           </nav>
+          <div id="road-header-controls" className="road-header-controls-slot" />
         </div>
         <div className="tab-body">
           {activeTab.status === 'live' && Active ? <Active /> : <ComingSoon tab={activeTab} />}
