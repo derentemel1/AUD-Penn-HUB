@@ -332,8 +332,8 @@ const TIMELINE_END = 38;
 const MONTH_NAMES = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const QUARTERS: Record<number, string> = { 9: 'Q1', 0: 'Q2', 3: 'Q3', 6: 'Q4' };
 const MILESTONES = [
-  { month: 13, label: 'UAE ACCREDITATION' },
-  { month: 18, label: 'USA ACCREDITATION' },
+  { month: 12, label: 'UAE ACCREDITATION' },
+  { month: 17, label: 'USA ACCREDITATION' },
   { month: 35, label: 'Class Begins' },
 ];
 
