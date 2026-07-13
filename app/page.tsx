@@ -332,7 +332,8 @@ const TIMELINE_END = 38;
 const MONTH_NAMES = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const QUARTERS: Record<number, string> = { 9: 'Q1', 0: 'Q2', 3: 'Q3', 6: 'Q4' };
 const MILESTONES = [
-  { month: 13, label: 'Accreditation' },
+  { month: 13, label: 'UAE ACCREDITATION' },
+  { month: 18, label: 'USA ACCREDITATION' },
   { month: 35, label: 'Class Begins' },
 ];
 
@@ -1240,9 +1241,12 @@ function ProjectRoadTab() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [originRect, setOriginRect] = useState<OriginRect | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [hasInteracted, setHasInteracted] = useState(() => {
-    try { return localStorage.getItem('aud-road-interacted') === '1'; } catch { return false; }
-  });
+  const [hasInteracted, setHasInteracted] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('aud-road-interacted') === '1') setHasInteracted(true);
+    } catch {}
+  }, []);
   const markInteracted = () => {
     if (hasInteracted) return;
     setHasInteracted(true);
