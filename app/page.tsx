@@ -250,7 +250,7 @@ const PHASES: Phase[] = [
       {
         id: '2.1',
         title: 'Finalizing the School Leadership Team',
-        start: 14, min: 3, max: 6,
+        start: 12, min: 3, max: 6,
         cost: 52000, contingency: 0, trips: 0,
         oneliner: 'Finalize SOM documents, architectural / IT plans, recruit Dean, Vice Deans and program directors.',
         snapshot: { completion: 0, charges: 0, remainder: 52000, itemTotal: 52000, burn: 0 },
@@ -263,7 +263,7 @@ const PHASES: Phase[] = [
       {
         id: '2.2',
         title: 'Admission Process & Student Selection',
-        start: 14, min: 4, max: 6,
+        start: 12, min: 4, max: 6,
         cost: 367800, contingency: 329200, trips: 5, annual: true,
         oneliner: 'Launch first admissions cycle. Annual continuation across the program lifetime.',
         snapshot: { completion: 0, charges: 0, remainder: 367800, itemTotal: 367800, burn: 0 },
@@ -277,7 +277,7 @@ const PHASES: Phase[] = [
       {
         id: '2.3',
         title: 'Pre-Clinical Course Material & Faculty Selection',
-        start: 17, min: 12, max: 12,
+        start: 12, min: 12, max: 12,
         cost: 4359760, contingency: 126600, trips: 0,
         oneliner: 'Build the full pre-clinical curriculum (Y1–Y1.5): ≥25 integrated courses, faculty matrix, AI/VR mapping.',
         snapshot: { completion: 0, charges: 0, remainder: 4359760, itemTotal: 4359760, burn: 0 },
@@ -291,7 +291,7 @@ const PHASES: Phase[] = [
       {
         id: '2.4',
         title: 'Faculty & Staff Professional Development',
-        start: 14, min: 24, max: 24,
+        start: 12, min: 24, max: 24,
         cost: 1000000, contingency: 386500, trips: 21, annual: true,
         oneliner: 'Pair Dean\'s senior staff with PennMed partners; develop pre-clinical teaching faculty over 4-year onramp.',
         snapshot: { completion: 0, charges: 0, remainder: 811000, itemTotal: 811000, burn: 0 },
@@ -977,20 +977,11 @@ const PHASE1_COMPLETION: Record<RoadView, number> = {
   actual: 0.39, // Y1Q3 — cumulative effort spend
 };
 
-interface PhaseBudget {
-  id: string;
-  color: RoadColor;
-  label: string;
-  amount: number;
-}
-
-const PHASE_BUDGETS: PhaseBudget[] = [
-  { id: 'P1', color: 'p1', label: 'Phase 1', amount: 1267434 },
-  { id: 'P2', color: 'p2', label: 'Phase 2', amount: 5515960 },
-  { id: 'P3', color: 'p3', label: 'Phase 3', amount: 4777600 },
-  { id: 'P4', color: 'p4', label: 'Phase 4', amount: 2832600 },
-  { id: 'P5', color: 'p5', label: 'Phase 5', amount: 698000 },
-];
+const SOW1_COMPLETION: Record<RoadView, number> = {
+  y1q1: 0.0437,
+  y1q2: 0.0567,
+  actual: 0.0725, // Y1Q3 — cumulative SOW1 % complete
+};
 
 const PROJECT_COMPLETION: Record<RoadView, number> = {
   y1q1: 0.0184,
@@ -1017,39 +1008,6 @@ function axisMonth(m: number) {
 }
 function pctOf(m: number) {
   return (m / ROW_AXIS_END) * 100;
-}
-
-function PhaseBudgetChart({
-  view,
-  openId,
-  onToggle,
-}: {
-  view: RoadView;
-  openId: string | null;
-  onToggle: (id: string, el?: HTMLElement) => void;
-}) {
-  const total = PHASE_BUDGETS.reduce((sum, p) => sum + p.amount, 0);
-  const completion = PROJECT_COMPLETION[view] || 0;
-  return (
-    <div className="road-budget-stack-wrap">
-      <div className="road-budget-stack">
-        {PHASE_BUDGETS.map((p) => (
-          <div
-            key={p.id}
-            className={`road-budget-seg road-${p.color}${openId === p.id ? ' is-open' : ''}`}
-            style={{ width: (p.amount / total) * 100 + '%' }}
-            role="button"
-            tabIndex={0}
-            onClick={(e) => onToggle(p.id, e.currentTarget)}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onToggle(p.id, e.currentTarget); }}
-          >
-            <span className="road-budget-seg-label">{p.label}</span>
-          </div>
-        ))}
-        <div className="road-budget-remain" style={{ left: `${completion * 100}%` }} />
-      </div>
-    </div>
-  );
 }
 
 interface RoadActiveMarker {
@@ -1174,11 +1132,6 @@ function RoadGanttRows({
                   <div className="road-bar-remain" style={{ left: '0%' }} />
                 )}
                 {phase.id !== 'P1' && <div className="road-bar-hatch-full" />}
-                {phase.id === 'P1' && (
-                  <span className="road-bar-completion-tag">
-                    {Math.round(p1Completion * 100)}% complete
-                  </span>
-                )}
               </div>
             </div>
           );
@@ -1389,19 +1342,12 @@ function ProjectRoadTab() {
 
       <div className="road-legend road-legend-top">
         <span className="road-legend-item"><span className="road-legend-swatch road-legend-repeat" style={{ backgroundColor: '#121111' }} />Primary Effort</span>
-        <span className="road-legend-item"><span className="road-legend-swatch road-legend-hatch" style={{ backgroundColor: '#959090' }} />Accompaniment &amp; Coaching</span>
         <span className="road-legend-item"><span className="road-legend-swatch road-legend-incomplete" />Incomplete</span>
       </div>
 
-      <h2 className="road-title">How far along is the project now?</h2>
+      <h2 className="road-title road-subtitle-spaced">How far along is the whole project?</h2>
       <p className="road-answer">
-        As of {VIEW_LABELS[view]}: <strong>{((PROJECT_COMPLETION[view] || 0) * 100).toFixed(2)}%</strong> of total project effort is complete.
-      </p>
-      <PhaseBudgetChart view={view} openId={openId} onToggle={toggle} />
-
-      <h2 className="road-title road-subtitle-spaced">How far along is each phase?</h2>
-      <p className="road-answer">
-        As of {VIEW_LABELS[view]}: <strong>Phase 1 is {Math.round((PHASE1_COMPLETION[view] || 0) * 100)}% complete</strong> — Phases 2–5 have not yet started.
+        As of {VIEW_LABELS[view]}: <strong><span style={{ fontWeight: 'normal' }}>it is </span>{((PROJECT_COMPLETION[view] || 0) * 100).toFixed(2)}%</strong> complete. <strong>Phase 1 is {Math.round((PHASE1_COMPLETION[view] || 0) * 100)}% complete</strong> — Phases 2–5 haven&apos;t started.
       </p>
       <div className="road-rows-overlay-wrap" ref={wrapRef}>
         <RoadGanttRows openId={openId} onToggle={toggle} view={view} />
@@ -1413,7 +1359,10 @@ function ProjectRoadTab() {
         )}
       </div>
 
-      <h2 className="road-title road-subtitle-spaced">How far along is each sub-phase?</h2>
+      <h2 className="road-title road-subtitle-spaced">How far along is the first contract?</h2>
+      <p className="road-answer">
+        As of {VIEW_LABELS[view]}: it is <strong>{((SOW1_COMPLETION[view] || 0) * 100).toFixed(2)}%</strong>
+      </p>
       <TimelineTab hideControls view={view} />
 
       <Phase1BreakdownTab title="First Contract Milestones" hideControls view={view} />
@@ -1756,14 +1705,6 @@ function Phase1BreakdownTab({ title, hideControls, view: viewProp }: Phase1Break
               onClick={() => jumpTo('y1q1')}
             >
               Y1Q1
-            </button>
-            <button
-              role="tab"
-              aria-selected={view === 'ideal'}
-              className={`tl-toggle-btn${view === 'ideal' ? ' is-on' : ''}`}
-              onClick={() => jumpTo('ideal')}
-            >
-              PROPOSAL
             </button>
           </div>
         </div>
